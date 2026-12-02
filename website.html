@@ -6,7 +6,10 @@
         </style>
         <script>
             function openApp(){
-                alert('WEATHER WARNING!')
+                fetch('/run-app', {method: 'POST'})
+                .then(response => response.json())
+                .then(data => {alert(data.message || data.error);})
+                .catch(error => {alert('Something went wrong: ' + error)});
             }
         </script>
     </head>
