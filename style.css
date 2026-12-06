@@ -1,0 +1,134 @@
+/* Reset default browser spacing */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Main website styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: rgb(176, 230, 227);
+    color: #263746;
+    line-height: 1.6;
+}
+
+/* Website heading */
+.header {
+    background-color: #246b83;
+    color: white;
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.header h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.header p {
+    font-size: 17px;
+}
+
+/* Main content layout */
+.container {
+    max-width: 900px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+/* Welcome section */
+.welcome-card {
+    background-color: white;
+    padding: 45px 35px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.welcome-card h2 {
+    color: #246b83;
+    margin-bottom: 15px;
+    font-size: 27px;
+}
+
+.welcome-card p {
+    margin-bottom: 25px;
+    font-size: 16px;
+}
+
+/* Application button */
+.app-button {
+    background-color: #246b83;
+    color: white;
+    border: none;
+    padding: 15px 32px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.app-button:hover {
+    background-color: #16495e;
+}
+
+/* Information section */
+.info-section {
+    background-color: white;
+    margin-top: 30px;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.info-section h2 {
+    color: #246b83;
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+.info-section p {
+    margin-bottom: 12px;
+}
+
+/* Footer */
+footer {
+    background-color: #246b83;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+    margin-top: 55px;
+}
+
+footer p {
+    font-size: 14px;
+}
+
+/* Responsive design for smaller screens */
+@media screen and (max-width: 600px) {
+
+    .header {
+        padding: 35px 15px;
+    }
+
+    .header h1 {
+        font-size: 25px;
+    }
+
+    .welcome-card {
+        padding: 30px 20px;
+    }
+
+    .info-section {
+        padding: 25px 20px;
+    }
+
+    .container {
+        margin: 25px auto;
+    }
+
+    .app-button {
+        width: 100%;
+    }
+}
