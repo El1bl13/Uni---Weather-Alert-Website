@@ -14,7 +14,7 @@ event_type = data["eventType"]
 equipment = data["equipment"]
 
 def get_weather():
-    key = os.getenv("OPENWEATHER_API_KEY")
+    key = os.getenv("4c200a152142bcc1b2604a7256afa3b")
     url = "https://api.openweathermap.org/data/2.5/forecast?q=" + city + "&appid=" + key + "&units=metric"
     response = urllib.request.urlopen(url)
     forecast = json.loads(response.read())
