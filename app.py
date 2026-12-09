@@ -5,7 +5,6 @@ import os
 import json
 
 app = Flask(__name__)
-
 BASE_FOLDER = os.path.dirname(os.path.abspath(__file__))
 
 @app.route("/")
