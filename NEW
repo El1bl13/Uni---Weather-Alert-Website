@@ -1,19 +1,18 @@
 import sys
 import json
 import os
+from urllib import response
 import urllib.request
 import tkinter as tk
 
-# Get event details
 data = json.loads(sys.argv[1])
 
 city = data["city"]
 event_date = data["eventDate"]
 event_time = data["eventTime"]
-event_type = data["eventType"]
-equipment = data.get("equipment", "").lower()
+event_type = data["eventType"] 
+equipment = data["equipment"]
 
-# Get weather forecast
 def get_weather():
     key = os.getenv("OPENWEATHER_API_KEY")
 
@@ -21,14 +20,12 @@ def get_weather():
 
     response = urllib.request.urlopen(url)
     forecast = json.loads(response.read())
-
     for item in forecast["list"]:
-        if item["dt_txt"] >= event_date + " " + event_time + ":00":
+        if event_date in item["dt_txt"]:
             return item
 
     return forecast["list"][0]
 
-# Calculate weather risk
 def calculate_risk(weather):
     temp = weather["main"]["temp"]
     wind = weather["wind"]["speed"]
@@ -44,7 +41,6 @@ def calculate_risk(weather):
         return "HIGH"
     elif temp >= 35:
         return "HIGH"
-
     elif condition == "Rain":
         return "MEDIUM"
     elif condition == "Drizzle":
@@ -53,14 +49,13 @@ def calculate_risk(weather):
         return "MEDIUM"
     elif temp >= 30:
         return "MEDIUM"
-
     else:
         return "LOW"
 
-# Create preparation checklist
 def create_checklist(weather, risk):
     checklist = []
-    condition = weather["weather"][0]["main"]
+    weather_details = weather["weather"][0]
+    condition = weather_details["main"]
 
     if condition == "Rain":
         checklist.append("Bring waterproof covers.")
@@ -87,13 +82,13 @@ def create_checklist(weather, risk):
 
     return checklist
 
-# Display all the results
 def display_results():
     weather = get_weather()
     risk = calculate_risk(weather)
     checklist = create_checklist(weather, risk)
-
-    output.insert(tk.END, "OUTDOOR WEATHER ASSISTANT\n\n")
+    weather_details = weather["weather"][0]
+    status["text"] = "Weather Risk: " + risk
+    
 
     output.insert(tk.END, "EVENT DETAILS\n")
     output.insert(tk.END, "Location: " + city + "\n")
@@ -113,7 +108,6 @@ def display_results():
     for item in checklist:
         output.insert(tk.END, "- " + item + "\n")
 
-# Change text size
 font_size = 12
 
 def increase_text():
@@ -129,10 +123,11 @@ def decrease_text():
 
     output.config(font=("Arial", font_size))
 
-# Create the window
 root = tk.Tk()
 root.title("Outdoor Weather Assistant")
 root.geometry("750x650")
+status = tk.Label(root, text="Weather Risk: Not calculated")
+status.pack()
 
 output = tk.Text(root, font=("Arial", 12))
 output.pack(side="left", fill="both", expand=True)
@@ -144,7 +139,6 @@ output.config(yscrollcommand=scrollbar.set)
 tk.Button(root, text="Increase Text", command=increase_text).pack()
 tk.Button(root, text="Decrease Text", command=decrease_text).pack()
 
-# Show results automatically
 display_results()
 
 root.mainloop()
