@@ -1,86 +1,119 @@
-
-import sys, json, os, urllib.request
+import sys
+import json
+import os
+import urllib.request
 import tkinter as tk
 
-# 1. Read the user's event information
+# Get event details
 data = json.loads(sys.argv[1])
+
 city = data["city"]
 event_date = data["eventDate"]
 event_time = data["eventTime"]
 event_type = data["eventType"]
 equipment = data.get("equipment", "").lower()
 
-# 2. Get the weather forecast
+# Get weather forecast
 def get_weather():
     key = os.getenv("OPENWEATHER_API_KEY")
-    url = f"https://api.openweathermap.org/data/2.5/forecast?q={city}&appid={key}&units=metric"
+
+    url = "https://api.openweathermap.org/data/2.5/forecast?q=" + city + "&appid=" + key + "&units=metric"
+
     response = urllib.request.urlopen(url)
     forecast = json.loads(response.read())
 
     for item in forecast["list"]:
-        if item["dt_txt"][:10] == event_date and item["dt_txt"][11:13] == event_time[:2]:
+        if item["dt_txt"] >= event_date + " " + event_time + ":00":
             return item
 
     return forecast["list"][0]
 
-# 3. Calculate the weather risk
+# Calculate weather risk
 def calculate_risk(weather):
     temp = weather["main"]["temp"]
     wind = weather["wind"]["speed"]
     condition = weather["weather"][0]["main"]
 
-    if condition == "Thunderstorm" or condition == "Snow" or wind >= 10 or temp <= 0 or temp >= 35:
+    if condition == "Thunderstorm":
         return "HIGH"
-    elif condition == "Rain" or condition == "Drizzle" or wind >= 7 or temp >= 30:
+    elif condition == "Snow":
+        return "HIGH"
+    elif wind >= 10:
+        return "HIGH"
+    elif temp <= 0:
+        return "HIGH"
+    elif temp >= 35:
+        return "HIGH"
+
+    elif condition == "Rain":
         return "MEDIUM"
+    elif condition == "Drizzle":
+        return "MEDIUM"
+    elif wind >= 7:
+        return "MEDIUM"
+    elif temp >= 30:
+        return "MEDIUM"
+
     else:
         return "LOW"
 
-# 4. Create a preparation checklist
+# Create preparation checklist
 def create_checklist(weather, risk):
-    items = []
+    checklist = []
     condition = weather["weather"][0]["main"]
-    wind = weather["wind"]["speed"]
 
     if condition == "Rain":
-        items.append("Bring waterproof covers")
-    if wind >= 7 and "gazebo" in equipment:
-        items.append("Secure the gazebo")
+        checklist.append("Bring waterproof covers.")
+
+    if "gazebo" in equipment:
+        checklist.append("Make sure the gazebo is safely secured.")
+
     if "speaker" in equipment or "electrical" in equipment:
-        items.append("Protect electrical equipment")
+        checklist.append("Protect electrical equipment.")
+
     if "chair" in equipment or "seating" in equipment:
-        items.append("Secure outdoor seating")
+        checklist.append("Secure outdoor seating.")
+
     if "stall" in equipment:
-        items.append("Secure the stalls")
+        checklist.append("Secure the stalls.")
+
     if risk == "HIGH":
-        items.append("Consider cancelling the event")
+        checklist.append("Consider cancelling the event.")
     elif risk == "MEDIUM":
-        items.append("Keep checking the weather")
-    if len(items) == 0:
-        items.append("No special preparation needed")
+        checklist.append("Keep checking the weather.")
 
-    return items
+    if len(checklist) == 0:
+        checklist.append("No special preparation needed.")
 
-# 5. Display the results
+    return checklist
+
+# Display all the results
 def display_results():
-    try:
-        weather = get_weather()
-        risk = calculate_risk(weather)
-        checklist = create_checklist(weather, risk)
+    weather = get_weather()
+    risk = calculate_risk(weather)
+    checklist = create_checklist(weather, risk)
 
-        status.config(text="Weather Risk: " + risk)
-        output.delete("1.0", tk.END)
-        output.insert(tk.END, "Event: " + event_type + "\n")
-        output.insert(tk.END, "Temperature: " + str(weather["main"]["temp"]) + "°C\n")
-        output.insert(tk.END, "Wind: " + str(weather["wind"]["speed"]) + " m/s\n")
-        output.insert(tk.END, "\nPreparation Checklist:\n")
+    output.insert(tk.END, "OUTDOOR WEATHER ASSISTANT\n\n")
 
-        for item in checklist:
-            output.insert(tk.END, "- " + item + "\n")
-    except Exception:
-        status.config(text="Unable to get weather forecast")
+    output.insert(tk.END, "EVENT DETAILS\n")
+    output.insert(tk.END, "Location: " + city + "\n")
+    output.insert(tk.END, "Event type: " + event_type + "\n")
+    output.insert(tk.END, "Event date: " + event_date + "\n")
+    output.insert(tk.END, "Event time: " + event_time + "\n\n")
 
-# 6. Change the text size
+    output.insert(tk.END, "WEATHER FORECAST\n")
+    output.insert(tk.END, "Forecast time: " + weather["dt_txt"] + "\n")
+    output.insert(tk.END, "Conditions: " + weather["weather"][0]["description"] + "\n")
+    output.insert(tk.END, "Temperature: " + str(weather["main"]["temp"]) + "°C\n")
+    output.insert(tk.END, "Wind speed: " + str(weather["wind"]["speed"]) + " m/s\n\n")
+
+    output.insert(tk.END, "WEATHER RISK LEVEL: " + risk + "\n\n")
+    output.insert(tk.END, "PREPARATION CHECKLIST\n")
+
+    for item in checklist:
+        output.insert(tk.END, "- " + item + "\n")
+
+# Change text size
 font_size = 12
 
 def increase_text():
@@ -90,27 +123,30 @@ def increase_text():
 
 def decrease_text():
     global font_size
-    font_size = max(8, font_size - 2)
+
+    if font_size > 8:
+        font_size = font_size - 2
+
     output.config(font=("Arial", font_size))
 
-# 7. Create the window
+# Create the window
 root = tk.Tk()
-root.title("Event Weather Checker")
+root.title("Outdoor Weather Assistant")
 root.geometry("750x650")
 
-status = tk.Label(root, text="Weather Risk: Not calculated")
-status.pack(pady=10)
-
-output = tk.Text(root, font=("Arial", 12), wrap="word")
-output.pack(fill="both", expand=True, padx=10)
+output = tk.Text(root, font=("Arial", 12))
+output.pack(side="left", fill="both", expand=True)
 
 scrollbar = tk.Scrollbar(root, command=output.yview)
 scrollbar.pack(side="right", fill="y")
 output.config(yscrollcommand=scrollbar.set)
 
-tk.Button(root, text="Check Weather", command=display_results).pack()
 tk.Button(root, text="Increase Text", command=increase_text).pack()
 tk.Button(root, text="Decrease Text", command=decrease_text).pack()
 
+# Show results automatically
+display_results()
+
 root.mainloop()
+
 
