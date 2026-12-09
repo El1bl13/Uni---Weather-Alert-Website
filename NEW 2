@@ -4,111 +4,18 @@ import os
 import urllib.request
 import tkinter as tk
 
-# Get event information
+# Get event details
 data = json.loads(sys.argv[1])
+
 city = data["city"]
 event_date = data["eventDate"]
 event_time = data["eventTime"]
-event_type = data["eventType"]
-equipment = data.get("equipment", "").lower()
+event_type = data["eventType"] 
+equipment = data["equipment"]
 
 # Get weather forecast
 def get_weather():
     key = os.getenv("OPENWEATHER_API_KEY")
-    url = "https://api.openweathermap.org/data/2.5/forecast?q=" + city + "&appid=" + key + "&units=metric"
-    response = urllib.request.urlopen(url)
-    forecast = json.loads(response.read())
 
-    for item in forecast["list"]:
-        if item["dt_txt"][:10] == event_date:
-            return item
-
-    return forecast["list"][0]
-
-# Calculate risk
-def calculate_risk(weather):
-    temp = weather["main"]["temp"]
-    wind = weather["wind"]["speed"]
-    condition = weather["weather"][0]["main"]
-
-    if condition == "Thunderstorm" or condition == "Snow" or wind >= 10 or temp <= 0 or temp >= 35:
-        return "HIGH"
-    elif condition == "Rain" or condition == "Drizzle" or wind >= 7 or temp >= 30:
-        return "MEDIUM"
-    else:
-        return "LOW"
-
-# Create checklist
-def create_checklist(weather, risk):
-    checklist = []
-    condition = weather["weather"][0]["main"]
-    wind = weather["wind"]["speed"]
-
-    if condition == "Rain":
-        checklist.append("Bring waterproof covers")
-    if wind >= 7 and "gazebo" in equipment:
-        checklist.append("Secure the gazebo")
-    if "speaker" in equipment or "electrical" in equipment:
-        checklist.append("Protect electrical equipment")
-    if "chair" in equipment or "seating" in equipment:
-        checklist.append("Secure outdoor seating")
-    if "stall" in equipment:
-        checklist.append("Secure the stalls")
-    if risk == "HIGH":
-        checklist.append("Consider cancelling the event")
-    elif risk == "MEDIUM":
-        checklist.append("Keep checking the weather")
-    if len(checklist) == 0:
-        checklist.append("No special preparation needed")
-
-    return checklist
-
-# Display results
-def display_results():
-    weather = get_weather()
-    risk = calculate_risk(weather)
-    checklist = create_checklist(weather, risk)
-
-    status.config(text=risk)
-
-    output.insert(tk.END, "Event: " + event_type + "\n")
-    output.insert(tk.END, "Temperature: " + str(weather["main"]["temp"]) + "\n")
-    output.insert(tk.END, "Wind: " + str(weather["wind"]["speed"]) + "\n")
-    output.insert(tk.END, "Risk: " + risk + "\n")
-    output.insert(tk.END, "Preparation Checklist:\n")
-
-    for item in checklist:
-        output.insert(tk.END, item + "\n")
-
-# Change text size
-font_size = 12
-
-def increase_text():
-    global font_size
-    font_size = font_size + 2
-    output.config(font=("Arial", font_size))
-
-def decrease_text():
-    global font_size
-    if font_size > 8:
-        font_size = font_size - 2
-    output.config(font=("Arial", font_size))
-
-# Create window
-root = tk.Tk()
-root.title("Event Weather Checker")
-root.geometry("750x650")
-
-status = tk.Label(root, text="Weather Risk")
-status.pack()
-
-output = tk.Text(root)
-output.pack()
-
-tk.Button(root, text="Increase Text", command=increase_text).pack()
-tk.Button(root, text="Decrease Text", command=decrease_text).pack()
-
-display_results()
-
-root.mainloop()
+    url = "https://api.openweathermap.org/data/2.5/forecast?q=" + city + "&appid=" + key
 
