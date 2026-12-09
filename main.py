@@ -3,7 +3,6 @@ import requests
 import os
 import sys
 import json
-
 from datetime import datetime, timedelta, timezone
 
 # Get the information sent from the website
