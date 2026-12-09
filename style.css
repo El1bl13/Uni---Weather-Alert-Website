@@ -1,11 +1,11 @@
-
+/* Reset default browser spacing */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-
+/* Main website styling */
 body {
     font-family: Arial, sans-serif;
     background-color: rgb(176, 230, 227);
@@ -13,7 +13,7 @@ body {
     line-height: 1.6;
 }
 
-
+/* Website heading */
 .header {
     background-color: #246b83;
     color: white;
@@ -30,14 +30,14 @@ body {
     font-size: 17px;
 }
 
-
+/* Main content layout */
 .container {
     max-width: 900px;
     margin: 45px auto;
     padding: 0 20px;
 }
 
-
+/* Welcome section */
 .welcome-card {
     background-color: white;
     padding: 45px 35px;
@@ -57,7 +57,7 @@ body {
     font-size: 16px;
 }
 
-
+/* Application button */
 .app-button {
     background-color: #246b83;
     color: white;
@@ -73,7 +73,7 @@ body {
     background-color: #16495e;
 }
 
-
+/* Information section */
 .info-section {
     background-color: white;
     margin-top: 30px;
@@ -92,7 +92,7 @@ body {
     margin-bottom: 12px;
 }
 
-
+/* Footer */
 footer {
     background-color: #246b83;
     color: white;
@@ -105,7 +105,7 @@ footer p {
     font-size: 14px;
 }
 
-
+/* Responsive design for smaller screens */
 @media screen and (max-width: 600px) {
 
     .header {
@@ -132,3 +132,40 @@ footer p {
         width: 100%;
     }
 }
+
+/* Event form styling */
+#eventForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#eventForm label {
+    font-weight: bold;
+    margin-top: 8px;
+    text-align: left;
+}
+
+#eventForm input[type="text"] {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+    width: 100%;
+}
+
+/* Form button */
+#eventForm button {
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+/* Success and error messages */
+#message {
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.success-message {color: green;}
+
+.error-message {color: red;}
