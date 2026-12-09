@@ -1,23 +1,74 @@
+<!DOCTYPE html>
 <html>
-    <head>
-        <title>Climatology Data Analysis</title>
-        <style type = "text/css">
-            body {background-color: rgb(176, 230, 227);}
-        </style>
-        <script>
-            function openApp(){
-                fetch('/run-app', {method: 'POST'})
-                .then(response => response.json())
-                .then(data => {alert(data.message || data.error);})
-                .catch(error => {alert('Something went wrong: ' + error)});
-            }
-        </script>
-    </head>
-    <body>
-        <h1 style="text-align: center;">Climatology Data Analysis Tool</h1>
-        <p>This is a website that will provide you with warnings for upcoming weather warnings.</p>
-        <br>
-        <p>Filler text</p>
-        <input type='button' value='App' onclick='openApp();'>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outdoor Weather Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <h1>Outdoor Weather Assistant</h1>
+    </header>
+    <main class="container">
+        <section class="welcome-card">
+            <h2>Plan Your Outdoor Event</h2>
+            <p>Enter your event details below to receive a review of the weather for then and also get a checklist regarding any potential risks due to the weather.</p>
+            <form id="eventForm" action="/run-app" method="POST" autocomplete="off">
+                <label for="city">Event location (city):</label>
+                <input
+                    type="text"
+                    id="city"
+                    name="city"
+                    placeholder="Enter a city"
+                    autocomplete="off"
+                    required
+                >
+                <label for="eventDate">Event date (YYYY-MM-DD):</label>
+                <input
+                    type="text"
+                    id="eventDate"
+                    name="eventDate"
+                    placeholder="YYYY-MM-DD"
+                    autocomplete="off"
+                    required
+                >
+                <label for="eventTime">Event time (HH:MM):</label>
+                <input
+                    type="text"
+                    id="eventTime"
+                    name="eventTime"
+                    placeholder="HH:MM"
+                    autocomplete="off"
+                    required
+                >
+                <label for="eventType">Type of event:</label>
+                <input
+                    type="text"
+                    id="eventType"
+                    name="eventType"
+                    placeholder="e.g. Sports day"
+                    autocomplete="off"
+                    required
+                >
+                <label for="equipment">Equipment needed (separate items with commas):</label>
+                <input
+                    type="text"
+                    id="equipment"
+                    name="equipment"
+                    placeholder="e.g. gazebo, chairs, speakers"
+                    autocomplete="off"
+                >
+                <button type="submit" class="app-button">Open Weather Assistant</button>
+            </form>
+                <p id="message" class="success-message">{{ message }}</p>
+                <p id="message" class="error-message">{{ error }}</p>
+        </section>
+        <section class="info-section">
+            <h2>What does this website and app do?</h2>
+            <p>This website and app uses the open weather map api for weather information to help users prepare for outdoor events.</p>
+            <p>It provides a weather summary, a risk level and a checklist based on the forecast and the equipment entered by the user.</p>
+        </section>
+    </main>
+</body>
 </html>
